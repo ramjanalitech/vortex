@@ -53,11 +53,7 @@ scheduler_events = {
     "daily": [
         "vortex.custom.sales_invoice.schedule_overdue_sales_invoice_whatsapp"
     ],
-    "cron": {
-        "0 8 * * *": [
-            "vortex.daily_digest.scheduler.send_daily_digest"
-        ]
-    },
+    # Daily Digest is now the separate `daily_digest` app (branch: uncord).
 }
 
 # include js, css files in header of web template
