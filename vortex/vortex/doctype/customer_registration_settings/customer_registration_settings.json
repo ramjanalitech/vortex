@@ -1,0 +1,164 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 10:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vortex",
+ "name": "Customer Registration Settings",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "link_validity_days",
+  "company_display_name",
+  "notify_email",
+  "cb_s1",
+  "whatsapp_campaign_name",
+  "default_customer_group",
+  "default_territory",
+  "sb_offline",
+  "uidai_certificate",
+  "max_ekyc_age_days",
+  "sb_digilocker",
+  "digilocker_enabled",
+  "digilocker_client_id",
+  "digilocker_client_secret",
+  "digilocker_redirect_uri",
+  "cb_dl",
+  "digilocker_authorize_url",
+  "digilocker_token_url",
+  "digilocker_eaadhaar_url"
+ ],
+ "fields": [
+  {
+   "fieldname": "link_validity_days",
+   "fieldtype": "Int",
+   "label": "Link Valid For (days)",
+   "default": "7"
+  },
+  {
+   "fieldname": "company_display_name",
+   "fieldtype": "Data",
+   "label": "Company Name shown on Form",
+   "description": "Shown at the top of the registration page. Defaults to the default Company."
+  },
+  {
+   "fieldname": "notify_email",
+   "fieldtype": "Data",
+   "label": "Notify on Submission (emails)",
+   "description": "Comma separated."
+  },
+  {
+   "fieldname": "cb_s1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "whatsapp_campaign_name",
+   "fieldtype": "Data",
+   "label": "WhatsApp Campaign (AiSensy)",
+   "description": "Approved template with 2 params: {{1}} company name, {{2}} registration link. Uses URL / API key from Whatsapp Setting."
+  },
+  {
+   "fieldname": "default_customer_group",
+   "fieldtype": "Link",
+   "label": "Default Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "default_territory",
+   "fieldtype": "Link",
+   "label": "Default Territory",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "sb_offline",
+   "fieldtype": "Section Break",
+   "label": "Aadhaar Offline e-KYC"
+  },
+  {
+   "fieldname": "uidai_certificate",
+   "fieldtype": "Attach",
+   "label": "UIDAI Offline e-KYC Certificate (.cer)",
+   "description": "Download the current signing certificate from uidai.gov.in (Ecosystem > Aadhaar Paperless Offline e-KYC) and attach it. Required to verify the signature."
+  },
+  {
+   "fieldname": "max_ekyc_age_days",
+   "fieldtype": "Int",
+   "label": "Reject e-KYC files older than (days)",
+   "default": "3"
+  },
+  {
+   "fieldname": "sb_digilocker",
+   "fieldtype": "Section Break",
+   "label": "DigiLocker (MeriPehchaan) OAuth"
+  },
+  {
+   "fieldname": "digilocker_enabled",
+   "fieldtype": "Check",
+   "label": "Enable DigiLocker",
+   "default": "0",
+   "description": "Needs an approved DigiLocker Partner / Requester account."
+  },
+  {
+   "fieldname": "digilocker_client_id",
+   "fieldtype": "Data",
+   "label": "Client ID",
+   "depends_on": "digilocker_enabled"
+  },
+  {
+   "fieldname": "digilocker_client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "depends_on": "digilocker_enabled"
+  },
+  {
+   "fieldname": "digilocker_redirect_uri",
+   "fieldtype": "Data",
+   "label": "Redirect URI (register this with DigiLocker)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_dl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "digilocker_authorize_url",
+   "fieldtype": "Data",
+   "label": "Authorize URL",
+   "default": "https://digilocker.meripehchaan.gov.in/public/oauth2/1/authorize",
+   "depends_on": "digilocker_enabled"
+  },
+  {
+   "fieldname": "digilocker_token_url",
+   "fieldtype": "Data",
+   "label": "Token URL",
+   "default": "https://digilocker.meripehchaan.gov.in/public/oauth2/2/token",
+   "depends_on": "digilocker_enabled"
+  },
+  {
+   "fieldname": "digilocker_eaadhaar_url",
+   "fieldtype": "Data",
+   "label": "e-Aadhaar XML URL",
+   "default": "https://digilocker.meripehchaan.gov.in/public/oauth2/3/xml/eaadhaar",
+   "depends_on": "digilocker_enabled"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  }
+ ],
+ "issingle": 1
+}

@@ -7,7 +7,7 @@ authors = [
 description = "Whatsapp message"
 requires-python = ">=3.10"
 dependencies = [
-    
+    "pyzipper>=0.3.6",
 ]
 
 [tool.bench.frappe-dependencies]

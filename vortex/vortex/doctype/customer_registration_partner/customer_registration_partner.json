@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 10:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vortex",
+ "name": "Customer Registration Partner",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "full_name",
+  "designation",
+  "mobile",
+  "pan",
+  "cb_p1",
+  "residential_address",
+  "pincode",
+  "sb_p_kyc",
+  "kyc_status",
+  "kyc_name",
+  "aadhaar_last4",
+  "kyc_reference",
+  "kyc_verified_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "label": "Full Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile",
+   "options": "Phone",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN"
+  },
+  {
+   "fieldname": "cb_p1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "residential_address",
+   "fieldtype": "Small Text",
+   "label": "Residential Address"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode"
+  },
+  {
+   "fieldname": "sb_p_kyc",
+   "fieldtype": "Section Break",
+   "label": "KYC"
+  },
+  {
+   "fieldname": "kyc_status",
+   "fieldtype": "Select",
+   "label": "Aadhaar KYC",
+   "options": "Pending\nVerified - Offline e-KYC\nVerified - DigiLocker",
+   "default": "Pending",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_name",
+   "fieldtype": "Data",
+   "label": "Name as per Aadhaar",
+   "read_only": 1
+  },
+  {
+   "fieldname": "aadhaar_last4",
+   "fieldtype": "Data",
+   "label": "Aadhaar (last 4)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_reference",
+   "fieldtype": "Data",
+   "label": "KYC Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_verified_on",
+   "fieldtype": "Datetime",
+   "label": "KYC Verified On",
+   "read_only": 1
+  }
+ ],
+ "permissions": [],
+ "istable": 1,
+ "editable_grid": 0
+}

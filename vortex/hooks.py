@@ -12,7 +12,8 @@ app_license = "MIT"
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/vortex/css/vortex.css"
-# app_include_js = "/assets/vortex/js/vortex.js"
+# Adds the "Whatsapp Send" button to the General Ledger report.
+app_include_js = ["/assets/vortex/js/general_ledger_whatsapp.js"]
 
 doctype_js = {
     "Sales Invoice": "js/sales_invoice.js",
@@ -20,22 +21,24 @@ doctype_js = {
     #"whatsapp report": "js/whatsapp_report.js"
 }
 
+# NOTE: define each hook dict only once — a second assignment silently
+# replaces the first.
 doc_events = {
     "Payment Entry": {
-    "on_submit": "vortex.custom.payment_entry.generate_pdf_and_send_whatsapp_on_submit_payment"
+        "on_submit": "vortex.custom.payment_entry.generate_pdf_and_send_whatsapp_on_submit_payment"
     },
     "Payment Request": {
-    "on_submit": "vortex.custom.payment_request.payment_request"
+        "on_submit": "vortex.custom.payment_request.payment_request"
     },
-     "Delivery Note": {
-    "on_submit": "vortex.custom.sales_invoice.generate_pdf_and_send_whatsapp_on_submit"
+    "Delivery Note": {
+        "on_submit": "vortex.custom.sales_invoice.generate_pdf_and_send_whatsapp_on_submit"
     },
-     "Sales Order": {
-    "on_submit": "vortex.custom.sales_order.sales_order"
+    "Sales Order": {
+        "on_submit": "vortex.custom.sales_order.sales_order"
     },
     "Sales Invoice": {
         "on_submit": [
-            # "vortex.custom.generate_pdf_and_send_whatsapp_on_submit",
+            "vortex.custom.sales_invoice.generate_pdf_and_send_whatsapp_on_submit",
             "vortex.custom.sales_invoice_email.notify_sales_persons",
         ],
     },
@@ -46,23 +49,15 @@ doctype_list_js = {
     "Property Setter": "vortex/property_setter.js",
 }
 
-doc_events = {
-    "Sales Invoice": {
-        "on_submit": "vortex.custom.sales_invoice.generate_pdf_and_send_whatsapp_on_submit"
-    }
-}
 scheduler_events = {
     "daily": [
         "vortex.custom.sales_invoice.schedule_overdue_sales_invoice_whatsapp"
-    ]
-}
-
-scheduler_events = {
+    ],
     "cron": {
         "0 8 * * *": [
             "vortex.daily_digest.scheduler.send_daily_digest"
         ]
-    }
+    },
 }
 
 # include js, css files in header of web template

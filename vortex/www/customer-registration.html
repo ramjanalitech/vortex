@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Customer Registration | {{ company | e }}</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5d6878; --line: #dfe3ea; --bg: #f5f6f8; --card: #fff;
+    --accent: #1f5fa8; --accent-ink: #fff; --ok: #1d7a46; --ok-bg: #e7f5ec; --err: #b3261e; --err-bg: #fdecea;
+    --warn-bg: #fff6e0; --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  header .wrap { padding-top: 14px; padding-bottom: 12px; }
+  .brand { font-weight: 700; font-size: 17px; letter-spacing: .01em; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .progress { display: flex; gap: 4px; margin-top: 12px; }
+  .progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+  .progress span.done { background: var(--accent); }
+  .steplabel { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  main { padding: 16px 0 120px; }
+  h1 { font-size: 21px; margin: 4px 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid > .full { grid-column: 1 / -1; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  label.f { display: block; margin-bottom: 14px; }
+  label.f > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+  label.f > span i { color: var(--err); font-style: normal; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], select, textarea {
+    width: 100%; padding: 11px 12px; font: inherit; color: inherit; background: #fff;
+    border: 1px solid #c9cfd8; border-radius: 8px; appearance: none; -webkit-appearance: none;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, #5d6878 50%), linear-gradient(135deg, #5d6878 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+  input[readonly] { background: var(--bg); color: var(--muted); }
+  .hint { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; border: 1px solid #c9cfd8; border-radius: 999px; padding: 8px 14px; background: #fff; cursor: pointer; font-size: 15px; }
+  .pill input { margin: 0; width: 18px; height: 18px; accent-color: var(--accent); }
+  .pill:has(input:checked) { border-color: var(--accent); background: #edf3fb; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; border-radius: 8px; padding: 12px 18px; border: 1px solid transparent; cursor: pointer; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.secondary { background: #fff; color: var(--accent); border-color: #b7c7dc; }
+  .btn.link { background: none; color: var(--err); padding: 6px 0; font-weight: 500; }
+  .btn[disabled] { opacity: .55; cursor: progress; }
+  .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .row-head strong { font-size: 15px; }
+  .footer { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+  .footer .wrap { display: flex; gap: 10px; }
+  .footer .btn { flex: 1; }
+  .msg { border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; white-space: pre-line; }
+  .msg.err { background: var(--err-bg); color: var(--err); }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); }
+  .msg.warn { background: var(--warn-bg); color: #6b4e00; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--warn-bg); color: #6b4e00; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .upload { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .upload:first-child { border-top: 0; padding-top: 0; }
+  .upload .name { font-size: 13px; color: var(--ok); word-break: break-all; }
+  .upload .label { font-weight: 600; font-size: 15px; }
+  .kyc-opts { display: grid; gap: 10px; margin-top: 12px; }
+  details.howto { font-size: 14px; color: var(--muted); margin: 8px 0 12px; }
+  details.howto summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.howto ol { padding-left: 20px; margin: 8px 0 0; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); margin: 12px 0; }
+  .consent input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--accent); }
+  .center { text-align: center; padding: 48px 16px; }
+  .center h1 { margin-bottom: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">{{ company | e }}</div>
+    <div class="sub">Customer Registration</div>
+    <div class="progress" id="progress"></div>
+    <div class="steplabel" id="steplabel"></div>
+  </div>
+</header>
+
+{% if state != "open" %}
+<main class="wrap">
+  <div class="card center">
+    {% if state == "submitted" %}
+      <h1>Registration received</h1>
+      <p class="lead">Thank you. Our team is reviewing your details and will contact you shortly.</p>
+    {% elif state == "expired" %}
+      <h1>This link has expired</h1>
+      <p class="lead">Please contact us and we'll send you a new registration link.</p>
+    {% elif state == "rejected" %}
+      <h1>Registration closed</h1>
+      <p class="lead">Please contact us if you have any questions.</p>
+    {% else %}
+      <h1>Link not valid</h1>
+      <p class="lead">Please open the full link exactly as it was sent to you on WhatsApp.</p>
+    {% endif %}
+  </div>
+</main>
+<script>document.getElementById("progress").remove();</script>
+{% else %}
+<main class="wrap">
+  <div id="msg"></div>
+  <div id="step"></div>
+</main>
+<div class="footer">
+  <div class="wrap">
+    <button class="btn secondary" id="back" type="button">Back</button>
+    <button class="btn primary" id="next" type="button">Save &amp; continue</button>
+  </div>
+</div>
+<script type="application/json" id="boot">{{ data_json | safe }}</script>
+<script>
+(function () {
+  "use strict";
+  const BOOT = JSON.parse(document.getElementById("boot").textContent);
+  const TOKEN = BOOT.token;
+  let D = BOOT.data;
+  const STATES = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand",
+    "Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha",
+    "Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
+  const PRODUCTS = ["Networking & FTTH", "CCTV & Surveillance", "ELV / Biometric / Access", "IT Hardware & AMC"];
+  const VERIFIED = ["Verified - Offline e-KYC", "Verified - DigiLocker"];
+  const UPLOADS = [
+    ["pan_card", "Company / Proprietor PAN", () => true],
+    ["gst_certificate", "GST certificate", () => !!D.gstin],
+    ["cancelled_cheque", "Cancelled cheque", () => true],
+    ["security_cheques_scan", "Scan of the 2 security cheques", () => D.account_mode === "Credit"],
+  ];
+
+  // ---------- tiny DOM helper (never uses innerHTML with data) ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else if (k === "value") el.value = v;
+      else if (k === "checked") el.checked = !!v;
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  function field(name, label, opts) {
+    opts = opts || {};
+    const value = D[name] == null ? "" : D[name];
+    let input;
+    if (opts.type === "select") {
+      input = h("select", { name }, h("option", { value: "" }, "Select…"),
+        opts.options.map(o => h("option", { value: o, selected: o === value ? "selected" : null }, o)));
+    } else if (opts.type === "textarea") {
+      input = h("textarea", { name, rows: 3 }, value);
+    } else {
+      input = h("input", { type: opts.type || "text", name, value, inputmode: opts.inputmode, maxlength: opts.maxlength,
+        autocomplete: opts.autocomplete || "off", autocapitalize: opts.upper ? "characters" : null, readonly: opts.readonly });
+    }
+    if (opts.upper) input.addEventListener("input", () => { input.value = input.value.toUpperCase(); });
+    return h("label", { class: "f" + (opts.half ? "" : " full") },
+      h("span", null, label, opts.req ? h("i", null, " *") : null), input, opts.hint ? h("div", { class: "hint" }, opts.hint) : null);
+  }
+
+  function radios(name, label, options, req, onchange) {
+    return h("div", { class: "f full", style: "margin-bottom:14px" },
+      h("label", { class: "f", style: "margin-bottom:6px" }, h("span", null, label, req ? h("i", null, " *") : null)),
+      h("div", { class: "checks" }, options.map(o => h("label", { class: "pill" },
+        h("input", { type: "radio", name, value: o, checked: D[name] === o, onchange }), o))));
+  }
+
+  // ---------- server calls ----------
+  function errorText(json) {
+    let text = "";
+    try {
+      if (json._server_messages) {
+        text = JSON.parse(json._server_messages).map(m => { try { return JSON.parse(m).message; } catch (e) { return m; } }).join("\n");
+      }
+    } catch (e) {}
+    if (!text && json.exception) text = String(json.exception).split(":").slice(1).join(":") || json.exception;
+    if (!text && json.message) text = json.message;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = String(text || "Something went wrong. Please try again.")
+      .replace(/<br\s*\/?>/gi, "\n").replace(/<li>/gi, "\n• ").replace(/<\/?(ul|ol)>/gi, "\n");
+    return (tmp.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  async function call(method, args) {
+    const res = await fetch("/api/method/vortex.customer_registration.api." + method, {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", "Accept": "application/json" },
+        BOOT.csrf_token ? { "X-Frappe-CSRF-Token": BOOT.csrf_token } : {}),
+      body: JSON.stringify(Object.assign({ token: TOKEN }, args || {})),
+    });
+    let json = {};
+    try { json = await res.json(); } catch (e) {}
+    if (!res.ok || json.exc_type || json.exception) {
+      if (res.status === 429) throw new Error("Too many attempts. Please wait a while and try again.");
+      throw new Error(errorText(json));
+    }
+    return json.message;
+  }
+
+  function showMsg(text, kind) {
+    const box = document.getElementById("msg");
+    box.replaceChildren(text ? h("div", { class: "msg " + (kind || "err") }, text) : "");
+    if (text) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function readFile(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error("Could not read the file."));
+      r.readAsDataURL(file);
+    });
+  }
+
+  async function busy(btn, fn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = "Please wait…";
+    try { return await fn(); } finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  // ---------- steps ----------
+  const STEPS = [
+    { title: "Company & contact", render: () => [
+      h("p", { class: "lead" }, "Tell us about your business. Fields marked * are required."),
+      h("div", { class: "card grid" },
+        field("company_name", "Legal company name", { req: 1 }),
+        field("billing_address", "Registered / billing address", { type: "textarea", req: 1 }),
+        field("city", "City", { req: 1, half: 1 }),
+        field("district", "District", { half: 1 }),
+        field("state", "State", { type: "select", options: STATES, req: 1, half: 1 }),
+        field("pincode", "Pincode", { req: 1, half: 1, inputmode: "numeric", maxlength: 6 }),
+      ),
+      h("div", { class: "card grid" },
+        field("contact_person", "Primary contact person", { req: 1, half: 1 }),
+        field("designation", "Designation", { req: 1, half: 1 }),
+        h("label", { class: "f", }, h("span", null, "Mobile / WhatsApp"), h("input", { type: "tel", value: D.mobile_no, readonly: true })),
+        field("alternate_phone", "Alternate phone", { half: 1, type: "tel", inputmode: "tel" }),
+        field("email_id", "Official email", { req: 1, type: "email", autocomplete: "email" }),
+        field("website", "Website", {}),
+      ),
+    ]},
+    { title: "Tax & business profile", render: () => {
+      const selected = (D.primary_products || "").split(",").map(s => s.trim()).filter(Boolean);
+      return [
+        h("div", { class: "card grid" },
+          field("gstin", "GSTIN (15 characters)", { half: 1, upper: 1, maxlength: 15, hint: "Leave blank if not registered." }),
+          field("pan", "PAN (10 characters)", { req: 1, half: 1, upper: 1, maxlength: 10 }),
+          field("cin_llpin", "CIN / LLPIN", { half: 1, upper: 1 }),
+          field("msme_no", "MSME / Udyam number", { half: 1, upper: 1 }),
+        ),
+        h("div", { class: "card grid" },
+          radios("legal_structure", "Legal structure", ["Proprietorship", "Partnership", "LLP", "Pvt. Ltd. / Ltd."], 1),
+          field("established_year", "Established year", { half: 1, type: "number", inputmode: "numeric" }),
+          h("div", { class: "f" }, radios("premises", "Premises", ["Owned", "Rented"])),
+          radios("business_role", "Business role", ["Manufacturer / Brand", "Authorized Distributor", "System Integrator (SI)",
+            "ISP / Cable Operator", "Dealer / Retailer", "IT Company / Corporate"], 1),
+          h("div", { class: "f full" },
+            h("label", { class: "f", style: "margin-bottom:6px" }, h("span", null, "Products / services you deal in")),
+            h("div", { class: "checks" }, PRODUCTS.map(p => h("label", { class: "pill" },
+              h("input", { type: "checkbox", name: "primary_products", value: p, checked: selected.includes(p) }), p)))),
+        ),
+      ];
+    }},
+    { title: "Proprietor / partners / directors", render: renderPartners },
+    { title: "Bank & credit", render: renderBank },
+    { title: "Documents", render: renderUploads, noSave: true },
+    { title: "Aadhaar verification", render: renderKyc },
+    { title: "Declaration & submit", render: renderReview, last: true },
+  ];
+
+  function renderPartners() {
+    const min = D.legal_structure === "Proprietorship" ? 1 : 2;
+    if (!D.partners.length) D.partners = Array.from({ length: min }, () => ({}));
+    const list = h("div");
+    const draw = () => {
+      list.replaceChildren(...D.partners.map((p, i) => h("div", { class: "card grid partner", "data-row": p.row || "" },
+        h("div", { class: "row-head full" }, h("strong", null, "Person " + (i + 1)),
+          D.partners.length > 1 ? h("button", { class: "btn link", type: "button", onclick: () => { collect(); D.partners.splice(i, 1); draw(); } }, "Remove") : null),
+        pf(p, "full_name", "Full name", 1, false), pf(p, "designation", "Designation", 1, true),
+        pf(p, "mobile", "Mobile", 0, true, "tel"), pf(p, "pan", "PAN", 0, true),
+        pf(p, "residential_address", "Residential address", 0, false), pf(p, "pincode", "Pincode", 0, true),
+      )));
+    };
+    draw();
+    return [
+      h("p", { class: "lead" }, min === 1 ? "Details of the proprietor." : "Details of at least 2 partners / directors."),
+      list,
+      h("button", { class: "btn secondary", type: "button", onclick: () => { collect(); D.partners.push({}); draw(); } }, "+ Add another person"),
+    ];
+  }
+  function pf(p, name, label, req, half, type) {
+    const input = h("input", { type: type || "text", "data-f": name, value: p[name] || "", inputmode: type === "tel" ? "tel" : null });
+    if (name === "pan") input.addEventListener("input", () => { input.value = input.value.toUpperCase(); });
+    return h("label", { class: "f" + (half ? "" : " full") }, h("span", null, label, req ? h("i", null, " *") : null), input);
+  }
+
+  function renderBank() {
+    const credit = h("div", { class: D.account_mode === "Credit" ? "" : "hidden" },
+      h("div", { class: "grid" },
+        field("credit_limit_requested", "Credit limit requested (₹)", { half: 1, type: "number", inputmode: "numeric" }),
+        field("credit_days_requested", "Credit days requested", { half: 1, type: "number", inputmode: "numeric" })),
+      h("h2", null, "Security cheques"),
+      h("p", { class: "hint" }, "A credit account needs 2 undated security cheques in favour of " + document.querySelector(".brand").textContent + "."),
+      [0, 1].map(i => {
+        const c = D.security_cheques[i] || {};
+        return h("div", { class: "grid cheque" },
+          h("label", { class: "f" }, h("span", null, "Cheque " + (i + 1) + " number"), h("input", { type: "text", "data-f": "cheque_no", value: c.cheque_no || "", inputmode: "numeric" })),
+          h("label", { class: "f" }, h("span", null, "Drawn on bank"), h("input", { type: "text", "data-f": "bank_name", value: c.bank_name || "" })),
+          h("label", { class: "f full" }, h("span", null, "Branch & city"), h("input", { type: "text", "data-f": "branch_city", value: c.branch_city || "" })));
+      }));
+    return [
+      h("div", { class: "card grid" },
+        field("account_name", "Beneficiary / account name", { req: 1 }),
+        field("bank_name", "Bank name", { req: 1, half: 1 }),
+        field("bank_branch", "Branch", { half: 1 }),
+        field("account_no", "Account number", { req: 1, half: 1, inputmode: "numeric" }),
+        field("ifsc", "IFSC", { req: 1, half: 1, upper: 1, maxlength: 11 }),
+        radios("account_type", "Account type", ["Current", "CC", "OD", "Savings"], 1),
+      ),
+      h("div", { class: "card" },
+        radios("account_mode", "Account / credit mode", ["Advance / Cash", "Credit"], 1, e => credit.classList.toggle("hidden", e.target.value !== "Credit")),
+        credit),
+      h("div", { class: "card grid" },
+        field("trade_reference_1", "Trade reference 1 (name / mobile)", { half: 1 }),
+        field("trade_reference_2", "Trade reference 2 (name / mobile)", { half: 1 })),
+    ];
+  }
+
+  function renderUploads() {
+    const card = h("div", { class: "card" });
+    const draw = () => card.replaceChildren(...UPLOADS.filter(u => u[2]()).map(([name, label]) => {
+      const input = h("input", { type: "file", accept: ".pdf,.jpg,.jpeg,.png,application/pdf,image/*", class: "hidden" });
+      const btn = h("button", { class: "btn secondary", type: "button", onclick: () => input.click() }, D.uploads[name] ? "Replace" : "Upload");
+      input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) return showMsg("The file is larger than 5 MB.");
+        showMsg("");
+        try {
+          await busy(btn, async () => { D = await call("upload", { fieldname: name, filename: file.name, filedata: await readFile(file) }); });
+          draw();
+        } catch (e) { showMsg(e.message); }
+      });
+      return h("div", { class: "upload" },
+        h("div", null, h("div", { class: "label" }, label, " ", h("i", { style: "color:var(--err);font-style:normal" }, "*")),
+          D.uploads[name] ? h("div", { class: "name" }, "✓ Uploaded") : h("div", { class: "hint" }, "PDF, JPG or PNG, up to 5 MB")),
+        btn, input);
+    }));
+    draw();
+    return [h("p", { class: "lead" }, "Upload clear, self-attested copies. You can take a photo with your phone camera."), card];
+  }
+
+  function kycCard(title, sub, status, kycName, last4, target) {
+    const verified = VERIFIED.includes(status);
+    const card = h("div", { class: "card" },
+      h("div", { class: "row-head" }, h("div", null, h("strong", null, title), sub ? h("div", { class: "hint" }, sub) : null),
+        h("span", { class: "badge" + (verified ? " ok" : "") }, verified ? "Verified" : "Not verified")));
+    if (verified) {
+      card.append(h("div", { class: "hint" }, "Name as per Aadhaar: ", h("strong", null, kycName || "-"),
+        last4 ? " · Aadhaar ending " + last4 : "", " · ", status.replace("Verified - ", "via ")));
+      return card;
+    }
+    const consent = h("input", { type: "checkbox" });
+    const opts = h("div", { class: "kyc-opts" });
+    if (BOOT.digilocker) {
+      const dl = h("button", { class: "btn primary", type: "button" }, "Verify with DigiLocker");
+      dl.addEventListener("click", async () => {
+        if (!consent.checked) return showMsg("Please tick the consent box first.");
+        try { await busy(dl, async () => { await saveStep(true); const r = await call("start_digilocker", { target, consent: 1 }); window.location.href = r.url; }); }
+        catch (e) { showMsg(e.message); }
+      });
+      opts.append(dl, h("div", { class: "hint", style: "text-align:center" }, "or upload your Aadhaar Offline e-KYC file"));
+    }
+    const file = h("input", { type: "file", accept: ".zip,.xml,application/zip" });
+    const code = h("input", { type: "text", inputmode: "numeric", maxlength: 4, placeholder: "4-digit share code", autocomplete: "off" });
+    const go = h("button", { class: "btn " + (BOOT.digilocker ? "secondary" : "primary"), type: "button" }, "Verify Aadhaar file");
+    go.addEventListener("click", async () => {
+      if (!consent.checked) return showMsg("Please tick the consent box first.");
+      if (!file.files[0]) return showMsg("Please choose the Aadhaar ZIP file.");
+      if (!/^\d{4}$/.test(code.value)) return showMsg("Enter the 4-digit share code you set while downloading.");
+      showMsg("");
+      try {
+        await busy(go, async () => {
+          await saveStep(true);
+          D = await call("verify_aadhaar_file", { target, filedata: await readFile(file.files[0]), share_code: code.value, consent: 1 });
+        });
+        showMsg("Aadhaar verified.", "ok");
+        render();
+      } catch (e) { showMsg(e.message); }
+    });
+    opts.append(
+      h("details", { class: "howto" }, h("summary", null, "How to get the Aadhaar file (2 minutes)"),
+        h("ol", null,
+          h("li", null, "Open ", h("a", { href: "https://myaadhaar.uidai.gov.in/offline-ekyc", target: "_blank", rel: "noopener" }, "myaadhaar.uidai.gov.in/offline-ekyc"), "."),
+          h("li", null, "Enter the Aadhaar number and the OTP sent to the Aadhaar-linked mobile."),
+          h("li", null, "Choose any 4-digit share code and download the ZIP file."),
+          h("li", null, "Upload that ZIP here and enter the same share code."))),
+      h("label", { class: "f" }, h("span", null, "Aadhaar ZIP file"), file),
+      h("label", { class: "f" }, h("span", null, "Share code"), code),
+      go);
+    card.append(
+      h("label", { class: "consent" }, consent,
+        h("span", null, "I consent to verifying my identity using my Aadhaar e-KYC (name, date of birth, gender, address and photo) for this registration. My Aadhaar number is not collected — only its last 4 digits are kept.")),
+      opts);
+    return card;
+  }
+
+  function renderKyc() {
+    const cards = [
+      h("p", { class: "lead" }, "The authorized signatory must verify their Aadhaar. Partners / directors can verify too."),
+      h("div", { class: "card grid" },
+        field("signatory_name", "Authorized signatory name", { req: 1, half: 1 }),
+        field("signatory_designation", "Designation", { req: 1, half: 1 })),
+      kycCard("Authorized signatory", D.signatory_name, D.kyc.status, D.kyc.name, D.kyc.last4, "signatory"),
+    ];
+    const saved = D.partners.filter(p => p.row);
+    if (saved.length) {
+      cards.push(h("h2", null, "Partners / directors (optional)"));
+      saved.forEach(p => cards.push(kycCard(p.full_name || "Partner", p.designation, p.kyc_status, p.kyc_name, p.last4, p.row)));
+    }
+    return cards;
+  }
+
+  function renderReview() {
+    const brand = document.querySelector(".brand").textContent;
+    const credit = D.account_mode === "Credit";
+    return [
+      h("div", { class: "card grid" }, field("place", "Place", { req: 1 })),
+      h("div", { class: "card" },
+        h("label", { class: "consent" }, h("input", { type: "checkbox", id: "decl" }),
+          h("span", null, "I/We affirm that all information supplied above is true and accurate. We will inform " + brand +
+            " in writing within ten (10) days of any change in GST, banking, or ownership status.")),
+        credit ? h("label", { class: "consent" }, h("input", { type: "checkbox", id: "undertaking" }),
+          h("span", null, "I/We hand over 2 undated security cheques in favour of " + brand + " and authorise it under Section 20 of the " +
+            "Negotiable Instruments Act, 1881 to complete the date and outstanding amount and present them upon default. We undertake that " +
+            "they will be honoured, and dishonour shall make us and our directors / partners / proprietor liable under Section 138 of the Act (Pune jurisdiction).")) : null),
+    ];
+  }
+
+  // ---------- collect & save ----------
+  function collect() {
+    const root = document.getElementById("step");
+    const out = {};
+    root.querySelectorAll("[name]").forEach(el => {
+      if (el.name === "primary_products") return;
+      if (el.type === "radio") { if (el.checked) out[el.name] = el.value; return; }
+      if (!el.readOnly) out[el.name] = el.value;
+    });
+    const products = [...root.querySelectorAll("input[name=primary_products]")];
+    if (products.length) out.primary_products = products.filter(x => x.checked).map(x => x.value).join(", ");
+    const partners = [...root.querySelectorAll(".partner")];
+    if (partners.length) {
+      D.partners = partners.map(card => {
+        const p = { row: card.dataset.row || null };
+        card.querySelectorAll("[data-f]").forEach(el => p[el.dataset.f] = el.value.trim());
+        const old = D.partners.find(x => x.row && x.row === p.row);
+        return Object.assign({}, old || {}, p);
+      });
+      out.partners = D.partners;
+    }
+    const cheques = [...root.querySelectorAll(".cheque")];
+    if (cheques.length) {
+      out.security_cheques = cheques.map(c => { const o = {}; c.querySelectorAll("[data-f]").forEach(el => o[el.dataset.f] = el.value.trim()); return o; });
+    }
+    Object.assign(D, out);
+    return out;
+  }
+
+  async function saveStep(quiet) {
+    if (STEPS[current].noSave) return;
+    const data = collect();
+    if (!Object.keys(data).length) return;
+    D = await call("save", { data });
+    if (!quiet) showMsg("");
+  }
+
+  // ---------- navigation ----------
+  const KEY = "creg-step-" + TOKEN.slice(0, 12);
+  let current = Math.min(parseInt(sessionStorage.getItem(KEY) || "0", 10) || 0, STEPS.length - 1);
+  if (BOOT.dl) current = STEPS.findIndex(s => s.render === renderKyc);
+
+  function render() {
+    const step = STEPS[current];
+    sessionStorage.setItem(KEY, String(current));
+    document.getElementById("progress").replaceChildren(...STEPS.map((_, i) => h("span", { class: i <= current ? "done" : "" })));
+    document.getElementById("steplabel").textContent = "Step " + (current + 1) + " of " + STEPS.length;
+    document.getElementById("step").replaceChildren(h("h1", null, step.title), ...step.render());
+    document.getElementById("back").classList.toggle("hidden", current === 0);
+    document.getElementById("next").textContent = step.last ? "Submit registration" : "Save & continue";
+  }
+
+  document.getElementById("back").addEventListener("click", async (e) => {
+    try { await busy(e.currentTarget, () => saveStep()); } catch (err) { /* allow going back even if invalid */ }
+    current = Math.max(0, current - 1); showMsg(""); render(); window.scrollTo(0, 0);
+  });
+
+  document.getElementById("next").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await busy(btn, async () => {
+        await saveStep();
+        if (STEPS[current].last) {
+          const decl = document.getElementById("decl");
+          const und = document.getElementById("undertaking");
+          if (!decl.checked) throw new Error("Please accept the declaration.");
+          if (und && !und.checked) throw new Error("Please accept the security cheque undertaking.");
+          await call("submit", { declaration: 1, cheque_undertaking: und ? 1 : 0 });
+          sessionStorage.removeItem(KEY);
+          document.querySelector(".footer").remove();
+          document.getElementById("progress").remove();
+          document.getElementById("steplabel").remove();
+          document.getElementById("msg").replaceChildren();
+          document.getElementById("step").replaceChildren(h("div", { class: "card center" },
+            h("h1", null, "Registration submitted"),
+            h("p", { class: "lead" }, "Thank you. Our team will review your details and contact you shortly.")));
+          return;
+        }
+        current += 1; showMsg(""); render(); window.scrollTo(0, 0);
+      });
+    } catch (err) { showMsg(err.message); }
+  });
+
+  render();
+  if (BOOT.dl === "ok") showMsg("Aadhaar verified through DigiLocker.", "ok");
+  else if (BOOT.dl === "cancelled") showMsg("DigiLocker sign-in was cancelled.", "warn");
+  else if (BOOT.dl === "failed") showMsg("DigiLocker verification failed. Please try again or upload the Aadhaar file.");
+  if (BOOT.dl) history.replaceState(null, "", location.pathname + "?token=" + encodeURIComponent(TOKEN));
+})();
+</script>
+{% endif %}
+</body>
+</html>

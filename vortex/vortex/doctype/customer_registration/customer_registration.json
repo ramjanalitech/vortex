@@ -1,0 +1,630 @@
+{
+ "actions": [],
+ "creation": "2026-12-18 10:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "module": "Vortex",
+ "name": "Customer Registration",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "field_order": [
+  "company_name",
+  "mobile_no",
+  "email_id",
+  "cb_head",
+  "status",
+  "kyc_status",
+  "customer",
+  "link_expires_on",
+  "token",
+  "sb_contact",
+  "billing_address",
+  "city",
+  "district",
+  "state",
+  "pincode",
+  "cb_contact",
+  "contact_person",
+  "designation",
+  "alternate_phone",
+  "website",
+  "sb_tax",
+  "gstin",
+  "pan",
+  "cin_llpin",
+  "msme_no",
+  "cb_tax",
+  "legal_structure",
+  "established_year",
+  "premises",
+  "business_role",
+  "primary_products",
+  "sb_partners",
+  "partners",
+  "sb_bank",
+  "account_name",
+  "bank_name",
+  "bank_branch",
+  "cb_bank",
+  "account_no",
+  "ifsc",
+  "account_type",
+  "sb_credit",
+  "account_mode",
+  "credit_limit_requested",
+  "credit_days_requested",
+  "cb_credit",
+  "trade_reference_1",
+  "trade_reference_2",
+  "security_cheques",
+  "sb_docs",
+  "gst_certificate",
+  "pan_card",
+  "cb_docs",
+  "cancelled_cheque",
+  "security_cheques_scan",
+  "sb_kyc",
+  "kyc_name",
+  "kyc_dob",
+  "kyc_gender",
+  "aadhaar_last4",
+  "cb_kyc",
+  "kyc_address",
+  "kyc_reference",
+  "kyc_verified_on",
+  "kyc_mobile_matched",
+  "kyc_photo",
+  "sb_decl",
+  "signatory_name",
+  "signatory_designation",
+  "place",
+  "cb_decl",
+  "declaration_accepted",
+  "cheque_undertaking_accepted",
+  "kyc_consent_on",
+  "submitted_on",
+  "submitted_ip",
+  "sb_internal",
+  "customer_group",
+  "territory",
+  "approved_credit_limit",
+  "approved_credit_days",
+  "cb_internal",
+  "approved_by",
+  "approved_on",
+  "rejection_reason",
+  "internal_notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_name",
+   "fieldtype": "Data",
+   "label": "Legal Company Name",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile / WhatsApp No.",
+   "options": "Phone",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "The registration link is sent to this number."
+  },
+  {
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Official Email ID",
+   "options": "Email"
+  },
+  {
+   "fieldname": "cb_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nLink Sent\nIn Progress\nSubmitted\nApproved\nRejected",
+   "default": "Draft",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_status",
+   "fieldtype": "Select",
+   "label": "Aadhaar KYC (Signatory)",
+   "options": "Pending\nVerified - Offline e-KYC\nVerified - DigiLocker",
+   "default": "Pending",
+   "in_list_view": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "fieldname": "link_expires_on",
+   "fieldtype": "Datetime",
+   "label": "Link Expires On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token",
+   "fieldtype": "Data",
+   "label": "Token",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "sb_contact",
+   "fieldtype": "Section Break",
+   "label": "1. Company & Contact Information",
+   "collapsible": 0
+  },
+  {
+   "fieldname": "billing_address",
+   "fieldtype": "Small Text",
+   "label": "Registered / Billing Address"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "district",
+   "fieldtype": "Data",
+   "label": "District"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "label": "State",
+   "options": "\nAndaman and Nicobar Islands\nAndhra Pradesh\nArunachal Pradesh\nAssam\nBihar\nChandigarh\nChhattisgarh\nDadra and Nagar Haveli and Daman and Diu\nDelhi\nGoa\nGujarat\nHaryana\nHimachal Pradesh\nJammu and Kashmir\nJharkhand\nKarnataka\nKerala\nLadakh\nLakshadweep\nMadhya Pradesh\nMaharashtra\nManipur\nMeghalaya\nMizoram\nNagaland\nOdisha\nPuducherry\nPunjab\nRajasthan\nSikkim\nTamil Nadu\nTelangana\nTripura\nUttar Pradesh\nUttarakhand\nWest Bengal"
+  },
+  {
+   "fieldname": "pincode",
+   "fieldtype": "Data",
+   "label": "Pincode"
+  },
+  {
+   "fieldname": "cb_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Data",
+   "label": "Primary Contact Person"
+  },
+  {
+   "fieldname": "designation",
+   "fieldtype": "Data",
+   "label": "Designation"
+  },
+  {
+   "fieldname": "alternate_phone",
+   "fieldtype": "Data",
+   "label": "Alternate Phone No.",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "website",
+   "fieldtype": "Data",
+   "label": "Website"
+  },
+  {
+   "fieldname": "sb_tax",
+   "fieldtype": "Section Break",
+   "label": "2. Tax, Legal & Business Profile"
+  },
+  {
+   "fieldname": "gstin",
+   "fieldtype": "Data",
+   "label": "GSTIN"
+  },
+  {
+   "fieldname": "pan",
+   "fieldtype": "Data",
+   "label": "PAN"
+  },
+  {
+   "fieldname": "cin_llpin",
+   "fieldtype": "Data",
+   "label": "CIN / LLPIN"
+  },
+  {
+   "fieldname": "msme_no",
+   "fieldtype": "Data",
+   "label": "MSME / Udyam Reg. No."
+  },
+  {
+   "fieldname": "cb_tax",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "legal_structure",
+   "fieldtype": "Select",
+   "label": "Legal Structure",
+   "options": "\nProprietorship\nPartnership\nLLP\nPvt. Ltd. / Ltd."
+  },
+  {
+   "fieldname": "established_year",
+   "fieldtype": "Int",
+   "label": "Established Year"
+  },
+  {
+   "fieldname": "premises",
+   "fieldtype": "Select",
+   "label": "Premises",
+   "options": "\nOwned\nRented"
+  },
+  {
+   "fieldname": "business_role",
+   "fieldtype": "Select",
+   "label": "Business Role",
+   "options": "\nManufacturer / Brand\nAuthorized Distributor\nSystem Integrator (SI)\nISP / Cable Operator\nDealer / Retailer\nIT Company / Corporate"
+  },
+  {
+   "fieldname": "primary_products",
+   "fieldtype": "Small Text",
+   "label": "Primary Products / Services",
+   "description": "Networking & FTTH, CCTV & Surveillance, ELV / Biometric / Access, IT Hardware & AMC"
+  },
+  {
+   "fieldname": "sb_partners",
+   "fieldtype": "Section Break",
+   "label": "3. Proprietor / Partners / Directors"
+  },
+  {
+   "fieldname": "partners",
+   "fieldtype": "Table",
+   "label": "Partners / Directors",
+   "options": "Customer Registration Partner"
+  },
+  {
+   "fieldname": "sb_bank",
+   "fieldtype": "Section Break",
+   "label": "4. Banking Details & Trade References"
+  },
+  {
+   "fieldname": "account_name",
+   "fieldtype": "Data",
+   "label": "Beneficiary / Account Name"
+  },
+  {
+   "fieldname": "bank_name",
+   "fieldtype": "Data",
+   "label": "Bank Name"
+  },
+  {
+   "fieldname": "bank_branch",
+   "fieldtype": "Data",
+   "label": "Branch"
+  },
+  {
+   "fieldname": "cb_bank",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "account_no",
+   "fieldtype": "Data",
+   "label": "Account No."
+  },
+  {
+   "fieldname": "ifsc",
+   "fieldtype": "Data",
+   "label": "IFSC"
+  },
+  {
+   "fieldname": "account_type",
+   "fieldtype": "Select",
+   "label": "Account Type",
+   "options": "\nCurrent\nCC\nOD\nSavings"
+  },
+  {
+   "fieldname": "sb_credit",
+   "fieldtype": "Section Break",
+   "label": "Account / Credit Mode"
+  },
+  {
+   "fieldname": "account_mode",
+   "fieldtype": "Select",
+   "label": "Account Mode",
+   "options": "\nAdvance / Cash\nCredit"
+  },
+  {
+   "fieldname": "credit_limit_requested",
+   "fieldtype": "Currency",
+   "label": "Credit Limit Requested",
+   "depends_on": "eval:doc.account_mode=='Credit'"
+  },
+  {
+   "fieldname": "credit_days_requested",
+   "fieldtype": "Int",
+   "label": "Credit Days Requested",
+   "depends_on": "eval:doc.account_mode=='Credit'"
+  },
+  {
+   "fieldname": "cb_credit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "trade_reference_1",
+   "fieldtype": "Data",
+   "label": "Trade Reference 1 (Name / Mobile)"
+  },
+  {
+   "fieldname": "trade_reference_2",
+   "fieldtype": "Data",
+   "label": "Trade Reference 2 (Name / Mobile)"
+  },
+  {
+   "fieldname": "security_cheques",
+   "fieldtype": "Table",
+   "label": "Security Cheques",
+   "options": "Customer Registration Cheque",
+   "depends_on": "eval:doc.account_mode=='Credit'"
+  },
+  {
+   "fieldname": "sb_docs",
+   "fieldtype": "Section Break",
+   "label": "5. KYC Documents"
+  },
+  {
+   "fieldname": "gst_certificate",
+   "fieldtype": "Attach",
+   "label": "GST Certificate"
+  },
+  {
+   "fieldname": "pan_card",
+   "fieldtype": "Attach",
+   "label": "Company / Proprietor PAN"
+  },
+  {
+   "fieldname": "cb_docs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cancelled_cheque",
+   "fieldtype": "Attach",
+   "label": "Cancelled Cheque"
+  },
+  {
+   "fieldname": "security_cheques_scan",
+   "fieldtype": "Attach",
+   "label": "Security Cheques (scan)",
+   "depends_on": "eval:doc.account_mode=='Credit'"
+  },
+  {
+   "fieldname": "sb_kyc",
+   "fieldtype": "Section Break",
+   "label": "6. Aadhaar KYC of Authorized Signatory"
+  },
+  {
+   "fieldname": "kyc_name",
+   "fieldtype": "Data",
+   "label": "Name as per Aadhaar",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_dob",
+   "fieldtype": "Data",
+   "label": "Date / Year of Birth",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_gender",
+   "fieldtype": "Data",
+   "label": "Gender",
+   "read_only": 1
+  },
+  {
+   "fieldname": "aadhaar_last4",
+   "fieldtype": "Data",
+   "label": "Aadhaar (last 4)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_kyc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "kyc_address",
+   "fieldtype": "Small Text",
+   "label": "Address as per Aadhaar",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_reference",
+   "fieldtype": "Data",
+   "label": "KYC Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_verified_on",
+   "fieldtype": "Datetime",
+   "label": "KYC Verified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_mobile_matched",
+   "fieldtype": "Check",
+   "label": "Mobile matches Aadhaar",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_photo",
+   "fieldtype": "Attach Image",
+   "label": "Aadhaar Photo",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_decl",
+   "fieldtype": "Section Break",
+   "label": "7. Declaration"
+  },
+  {
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "label": "Authorized Signatory Name"
+  },
+  {
+   "fieldname": "signatory_designation",
+   "fieldtype": "Data",
+   "label": "Signatory Designation"
+  },
+  {
+   "fieldname": "place",
+   "fieldtype": "Data",
+   "label": "Place"
+  },
+  {
+   "fieldname": "cb_decl",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "declaration_accepted",
+   "fieldtype": "Check",
+   "label": "Declaration accepted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cheque_undertaking_accepted",
+   "fieldtype": "Check",
+   "label": "Security cheque undertaking accepted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "kyc_consent_on",
+   "fieldtype": "Datetime",
+   "label": "Aadhaar consent given on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "submitted_ip",
+   "fieldtype": "Data",
+   "label": "Submitted from IP",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_internal",
+   "fieldtype": "Section Break",
+   "label": "For Internal Office Use",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group"
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory / Sales Zone",
+   "options": "Territory"
+  },
+  {
+   "fieldname": "approved_credit_limit",
+   "fieldtype": "Currency",
+   "label": "Approved Credit Limit"
+  },
+  {
+   "fieldname": "approved_credit_days",
+   "fieldtype": "Int",
+   "label": "Approved Credit Days"
+  },
+  {
+   "fieldname": "cb_internal",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason"
+  },
+  {
+   "fieldname": "internal_notes",
+   "fieldtype": "Text",
+   "label": "Internal Notes"
+  }
+ ],
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0,
+   "print": 1,
+   "email": 1,
+   "export": 1,
+   "report": 1,
+   "share": 1
+  }
+ ],
+ "autoname": "CREG-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "title_field": "company_name",
+ "show_title_field_in_link": 1,
+ "track_changes": 1,
+ "search_fields": "company_name,mobile_no,gstin"
+}
