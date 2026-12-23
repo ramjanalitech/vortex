@@ -14,11 +14,10 @@ def delivery_note(doc,method=None):
 	delivery_note_name = doc.get('name')
 	url=document.url
 	api_key = document.api_key
-	whatsapp_camapaign = frappe.get_doc('Whatsapp Setting')
-	for camp_name in whatsapp_camapaign.whatsapp_campaign:
-		if camp_name.campaign_doctype == "Delivery Note":
-			payment_campaign = camp_name.campaign_name
-	campaign_name = payment_campaign
+	from vortex.custom.sales_invoice import get_enabled_campaign
+	campaign_name = get_enabled_campaign("Delivery Note", document)
+	if not campaign_name:
+		return
 	destination = doc.get('contact_mobile')
 	template_param = str(doc.get('grand_total')) 
 	pdf_link = get_sales_invoice_pdf_link(delivery_note_name)

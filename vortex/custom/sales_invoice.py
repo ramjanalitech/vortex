@@ -15,17 +15,50 @@ from frappe.utils import fmt_money
 # 1️⃣ ON SUBMIT EVENT
 # --------------------------------------------------
 
+# The "replacement" flag exists under different names on different sites.
+REPLACEMENT_FIELDS = (
+    "is_replacement",
+    "is_replacemnet",
+    "custom_is_replacement",
+    "custom_is_replacemnet",
+)
+
+
+def is_replacement(doc):
+    return any(cint(doc.get(f)) for f in REPLACEMENT_FIELDS)
+
+
+def get_enabled_campaign(doctype, settings=None):
+    """Campaign name of the enabled Whatsapp Campaign row for `doctype`, else None.
+
+    A doctype sends WhatsApp only when Whatsapp Setting has a row for it with
+    "Enable" ticked and a campaign name filled in.
+    """
+    settings = settings or frappe.get_single("Whatsapp Setting")
+    for row in settings.get("whatsapp_campaign") or []:
+        name = (row.get("campaign_name") or "").strip()
+        if row.get("campaign_doctype") == doctype and cint(row.get("enable")) and name:
+            return name
+    return None
+
+
 @frappe.whitelist()
 def generate_pdf_and_send_whatsapp_on_submit(doc, method=None):
     """
-    Triggered on Sales Invoice submit
+    Triggered on submit of Sales Invoice / Delivery Note / Sales Order.
+    Never raises: a WhatsApp failure must not block the submit.
     """
-    whatsapp_settings = frappe.get_doc("Whatsapp Setting")
-
-    if not whatsapp_settings.delivery_note:
+    if not get_enabled_campaign(doc.doctype):
         return
-        
-    result = send_whatsapp_message(doc.name, doc.doctype)
+
+    try:
+        result = send_whatsapp_message(doc.name, doc.doctype)
+    except Exception as e:
+        frappe.log_error(
+            frappe.get_traceback(),
+            f"WhatsApp on submit failed for {doc.doctype} {doc.name}"
+        )
+        result = {"status": "Failed", "message": str(e)}
 
     if result.get("status") == "Sent":
         frappe.msgprint(
@@ -33,7 +66,7 @@ def generate_pdf_and_send_whatsapp_on_submit(doc, method=None):
             .format(result.get("mobile"))
         )
     elif result.get("status") == "Skipped":
-        frappe.msgprint(_("WhatsApp already sent for this document"))
+        frappe.msgprint(_("WhatsApp not sent: {0}").format(result.get("message")))
     else:
         frappe.msgprint(
             _("Failed to send WhatsApp message. Reason: {0}")
@@ -105,7 +138,7 @@ def send_whatsapp_message(docname, doctype):
     if doctype == "Sales Invoice":
 
         # Replacement → always block
-        if cint(getattr(doc, "is_replacemnet", 0)) == 1:
+        if is_replacement(doc):
             return {
                 "status": "Skipped",
                 "message": "Replacement Sales Invoice – WhatsApp not allowed",
@@ -179,13 +212,13 @@ def get_whatsapp_settings():
 
 
 def get_campaign_name(doctype):
-    whatsapp_campaign = frappe.get_doc("Whatsapp Setting")
-
-    for campaign in whatsapp_campaign.whatsapp_campaign:
-        if campaign.campaign_doctype == doctype:
-            return campaign.campaign_name
-
-    frappe.throw(_("No WhatsApp campaign found for {0}").format(doctype))
+    campaign = get_enabled_campaign(doctype)
+    if not campaign:
+        frappe.throw(
+            _("No enabled WhatsApp campaign for {0}. Tick Enable on its row in Whatsapp Setting.")
+            .format(doctype)
+        )
+    return campaign
 
 
 # --------------------------------------------------
@@ -303,7 +336,7 @@ def log_whatsapp_status(docname, doctype, customer, mobile_no, file_url, respons
             "mobile_no": mobile_no,
             "url": file_url,
             "status": status,
-            "response": response_text
+            "response": (response_text or "")[:140]
         }).insert(ignore_permissions=True)
     except Exception:
         frappe.log_error(
@@ -315,6 +348,20 @@ def log_whatsapp_status(docname, doctype, customer, mobile_no, file_url, respons
 # OverDue Code
 
 def schedule_overdue_sales_invoice_whatsapp():
+    # Opt-in: this messages every overdue customer, so it stays off unless
+    # "Overdue Reminder" is ticked in Whatsapp Setting.
+    # (read via the doc so this also works before `bench migrate` adds the field)
+    if not cint(frappe.get_single("Whatsapp Setting").get("overdue_reminder")):
+        return
+
+    if not frappe.get_meta("Sales Invoice").has_field("custom_overdue_whatsapp_sent"):
+        frappe.log_error(
+            "Sales Invoice has no 'custom_overdue_whatsapp_sent' field; "
+            "overdue WhatsApp reminders were not sent.",
+            "Overdue WhatsApp Reminder"
+        )
+        return
+
     today = frappe.utils.today()
 
     invoices = frappe.get_all(
@@ -350,7 +397,7 @@ def schedule_overdue_sales_invoice_whatsapp():
 def send_overdue_whatsapp(invoice_name):
     doc = frappe.get_doc("Sales Invoice", invoice_name)
 
-    if doc.is_return or getattr(doc, "custom_is_replacement", 0):
+    if doc.is_return or is_replacement(doc):
         return {"status": "Skipped"}
 
     if not doc.contact_mobile:

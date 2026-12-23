@@ -1,0 +1,110 @@
+{#- Server-side copy of ERPNext's General Ledger print layout
+    (erpnext/accounts/report/general_ledger/general_ledger.html), used for the
+    ledger PDF sent on WhatsApp. Context: filters, filter_summary, data,
+    letter_head (dict with content/footer/custom_css), currency. -#}
+<style type="text/css">
+	body, html { margin: 0; padding: 0; width: 100%; height: auto; font-family: Inter, sans-serif;
+		font-size: 13px; line-height: 20px; color: #171717; }
+	.print-format { padding: 0 !important; max-width: none !important; }
+	.title-letter-spacing { font-size: 15px; font-weight: 600; color: #171717; }
+	.report-table table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+	.report-table thead th { background: #f8f8f8; font-size: 13px; font-weight: 500; color: #7c7c7c;
+		border-top: 1px solid #ededed; border-bottom: 1px solid #ededed; padding: 6px 8px; }
+	.report-table tbody td { padding: 6px 8px; border-top: 1px solid #ededed; border-bottom: 1px solid #ededed;
+		vertical-align: top; word-wrap: break-word; font-size: 13px; }
+	.report-table thead th:first-child { border-left: 1px solid #ededed; }
+	.report-table thead th:last-child { border-right: 1px solid #ededed; }
+	.report-table tbody tr:last-child td { border-bottom: none; }
+	.date-col { white-space: nowrap; }
+	.text-left { text-align: left; }
+	.text-right { text-align: right; }
+	.text-bold { font-weight: 700; }
+	.filter-strip { width: 100%; border-collapse: collapse; margin: 10px 0 14px; }
+	.filter-strip td { vertical-align: top; padding: 2px 8px; font-size: 13px; line-height: 18px; }
+	.filter-strip .f-label { color: #7c7c7c; }
+	.filter-strip .f-value { white-space: nowrap; }
+	thead { display: table-header-group; }
+	tr { page-break-inside: avoid; }
+	{% if letter_head and letter_head.custom_css %}{{ letter_head.custom_css }}{% endif %}
+</style>
+
+{% if letter_head and letter_head.content %}
+<div class="letter-head">{{ letter_head.content }}</div>
+{% endif %}
+
+<div>
+	<div style="text-align: center; margin: 14px 0 12px;">
+		<div class="title-letter-spacing">{{ _("Statement Of Accounts") }}</div>
+	</div>
+
+	<table class="filter-strip">
+		<tr>
+			{% for label, value in filter_summary %}
+			<td><span class="f-label">{{ label }}:</span> <span class="f-value">{{ value }}</span></td>
+			{% endfor %}
+		</tr>
+	</table>
+
+	<div class="report-table">
+		<table>
+			<thead>
+				<tr>
+					<th style="width: 8em; text-align: left;">{{ _("Date") }}</th>
+					<th style="text-align: left;">{{ _("Voucher Details") }}</th>
+					{% if filters.show_remarks %}<th style="text-align: left;">{{ _("Remarks") }}</th>{% endif %}
+					<th style="width: 11em; text-align: right;">{{ _("Debit") }}</th>
+					<th style="width: 11em; text-align: right;">{{ _("Credit") }}</th>
+					<th style="width: 11em; text-align: right;">{{ _("Balance") }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% set n = data|length %}
+				{% for row in data %}
+				{% set i = loop.index0 %}
+				{% set is_entry = row.posting_date %}
+				{% set is_last = i == n - 1 %}
+				{% set is_second_last = i == n - 2 %}
+				<tr>
+					<td class="text-left date-col">
+						{% if is_entry %}{{ frappe.utils.formatdate(row.posting_date) }}
+						{% elif i == 0 %}{{ frappe.utils.formatdate(filters.from_date) }}{% endif %}
+					</td>
+					<td class="{% if not is_entry %}text-left text-bold{% endif %}">
+						{% if is_entry %}
+							{{ _(row.voucher_type) }} {{ row.voucher_no }}
+							{% if row.bill_no %}<div style="margin-top: 2px;">{{ _("Supplier Invoice No") }}: {{ row.bill_no }}</div>{% endif %}
+						{% elif is_second_last %}{{ _("Total") }}
+						{% elif is_last %}{{ _("Closing [Opening + Total]") }}
+						{% else %}{{ (row.account or "")|replace("'", "") or "&nbsp;"|safe }}{% endif %}
+					</td>
+					{% if filters.show_remarks %}
+					<td class="text-left">
+						{% if is_entry and row.remarks and row.remarks != "No Remarks" %}{{ row.remarks }}{% endif %}
+					</td>
+					{% endif %}
+					<td class="text-right">
+						{% if is_entry %}{% if row.debit %}{{ frappe.utils.fmt_money(row.debit, currency=currency) }}{% endif %}
+						{% elif i != 0 and not is_last and row.account %}{{ frappe.utils.fmt_money(row.debit, currency=currency) }}{% endif %}
+					</td>
+					<td class="text-right">
+						{% if is_entry %}{% if row.credit %}{{ frappe.utils.fmt_money(row.credit, currency=currency) }}{% endif %}
+						{% elif i != 0 and not is_last and row.account %}{{ frappe.utils.fmt_money(row.credit, currency=currency) }}{% endif %}
+					</td>
+					<td class="text-right {% if is_last %}text-bold{% endif %}">
+						{{ frappe.utils.fmt_money(row.balance, currency=currency) }}
+						{% if is_last %}{% if row.balance < 0 %} Cr{% elif row.balance > 0 %} Dr{% endif %}{% endif %}
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	<p class="text-right" style="color: #7c7c7c; font-size: 12px; margin-top: 8px;">
+		{{ _("Printed on {0}").format(frappe.utils.format_datetime(frappe.utils.now_datetime(), "dd-MM-yyyy HH:mm:ss")) }}
+	</p>
+
+	{% if letter_head and letter_head.footer %}
+	<div class="letter-head-footer">{{ letter_head.footer }}</div>
+	{% endif %}
+</div>

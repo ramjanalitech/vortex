@@ -4,17 +4,22 @@ import requests
 from frappe.utils.pdf import get_pdf
 from frappe.utils import get_url
 from frappe import _
+from vortex.custom.sales_invoice import get_enabled_campaign
 
 # ---------------- PAYMENT ENTRY ---------------- #
 
 @frappe.whitelist()
 def generate_pdf_and_send_whatsapp_on_submit_payment(doc, method=None):
-    whatsapp_settings = frappe.get_doc("Whatsapp Setting")
-
-    if not whatsapp_settings.payment_entry:
+    if not get_enabled_campaign("Payment Entry"):
         return
 
-    result = send_whatsapp_message_payment(doc.name, "Payment Entry")
+    # Never let a WhatsApp problem (missing mobile, bad settings) block the submit.
+    try:
+        result = send_whatsapp_message_payment(doc.name, "Payment Entry")
+    except Exception as e:
+        frappe.log_error(frappe.get_traceback(), f"WhatsApp on submit failed for Payment Entry {doc.name}")
+        result = {"status": "Failed", "message": str(e)}
+
     if result.get("status") == "Sent":
         frappe.msgprint(_("WhatsApp message sent successfully to {0}").format(result.get("mobile")))
     else:
@@ -28,6 +33,7 @@ def send_whatsapp_button(docname, doctype):
     if doctype == "Payment Entry":
         result = send_whatsapp_message_payment(docname, doctype)
     else:
+        from vortex.custom.sales_invoice import send_whatsapp_message
         result = send_whatsapp_message(docname, doctype)
 
     if result.get("status") == "Sent":
@@ -80,15 +86,8 @@ def get_whatsapp_settings():
         frappe.throw(_("WhatsApp settings not found. Please configure 'Whatsapp Setting'."))
 
 def get_campaign_name(doctype):
-    try:
-        whatsapp_campaign = frappe.get_doc("Whatsapp Setting")
-        for campaign in whatsapp_campaign.whatsapp_campaign:
-            if campaign.campaign_doctype == doctype:
-                return campaign.campaign_name
-    except frappe.DoesNotExistError:
-        frappe.throw(_("No WhatsApp campaign settings found."))
-
-    frappe.throw(_("No WhatsApp campaign found for {0}").format(doctype))
+    from vortex.custom.sales_invoice import get_campaign_name as enabled_campaign_name
+    return enabled_campaign_name(doctype)
 
 
 # ---------------- SEND MESSAGE ---------------- #
@@ -109,8 +108,9 @@ def send_whatsapp_with_pdf(invoice, api_key, url):
                 "url": file_url,
                 "filename": f"{invoice['name']}.pdf"
             },
-            # 👇 Always pass paid amount as template param
-            "templateParams": [str(frappe.db.get_value(invoice["doctype"], invoice["name"], "paid_amount"))],
+            # Template "payment_entry_api":
+            # "Dear {{1}}, ... payment of ₹{{2}} against Reference No. {{3}}."
+            "templateParams": payment_template_params(invoice),
             "tags": [invoice["doctype"]]
         }
 
@@ -142,6 +142,22 @@ def send_whatsapp_with_pdf(invoice, api_key, url):
             "message": str(e),
             "mobile": invoice["contact_mobile"]
         }
+
+
+def payment_template_params(invoice):
+    """[{{1}} party name, {{2}} amount, {{3}} reference no].
+
+    AiSensy rejects empty params, so a cash payment without a cheque/UTR
+    number uses the Payment Entry number as its reference.
+    """
+    from frappe.utils import fmt_money
+
+    pe = frappe.db.get_value(
+        invoice["doctype"], invoice["name"], ["paid_amount", "reference_no"], as_dict=True
+    )
+    amount = fmt_money(pe.paid_amount or 0, precision=2)
+    reference = (pe.reference_no or "").strip() or invoice["name"]
+    return [str(invoice["customer"] or "Customer"), amount, reference]
 
 
 # ---------------- PDF GENERATION ---------------- #
@@ -183,7 +199,7 @@ def log_whatsapp_status(docname, doctype, customer, mobile_no, file_url, respons
             "mobile_no": mobile_no,
             "url": file_url,
             "status": status,
-            "response": response_text
+            "response": (response_text or "")[:140]
         }).insert(ignore_permissions=True)
     except Exception:
         frappe.log_error(frappe.get_traceback(), f"Failed to log WhatsApp for {docname}")

@@ -11,12 +11,7 @@
   "base_path",
   "whatsapp_campaign",
   "whatsapp_campaign_report",
-  "section_break_qkae",
-  "payment_entry",
-  "column_break_aich",
-  "sales_invoice",
-  "column_break_awqf",
-  "delivery_note"
+  "overdue_reminder"
  ],
  "fields": [
   {
@@ -49,40 +44,17 @@
    "options": "Whatsapp Campaign Report"
   },
   {
-   "fieldname": "section_break_qkae",
-   "fieldtype": "Section Break"
-  },
-  {
    "default": "0",
-   "fieldname": "payment_entry",
+   "description": "Send a daily WhatsApp reminder (campaign: invoice_overdue_reminder) for overdue Sales Invoices. Needs the Sales Invoice field custom_overdue_whatsapp_sent.",
+   "fieldname": "overdue_reminder",
    "fieldtype": "Check",
-   "label": "Payment Entry"
-  },
-  {
-   "fieldname": "column_break_aich",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "sales_invoice",
-   "fieldtype": "Check",
-   "label": "Sales Invoice"
-  },
-  {
-   "fieldname": "column_break_awqf",
-   "fieldtype": "Column Break"
-  },
-  {
-   "default": "0",
-   "fieldname": "delivery_note",
-   "fieldtype": "Check",
-   "label": "Delivery Note"
+   "label": "Overdue Reminder"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-03 17:44:35.135911",
+ "modified": "2026-12-23 08:20:52.197226",
  "modified_by": "Administrator",
  "module": "Vortex",
  "name": "Whatsapp Setting",
