@@ -50,9 +50,10 @@ doctype_list_js = {
 }
 
 scheduler_events = {
-    "daily": [
-        "vortex.custom.sales_invoice.schedule_overdue_sales_invoice_whatsapp"
-    ],
+    "cron": {
+        # Sales Invoice WhatsApp reminders: before and after the due date.
+        "0 10 * * *": ["vortex.custom.invoice_reminder.send_invoice_reminders"],
+    },
     # Daily Digest is now the separate `daily_digest` app (branch: uncord).
 }
 
@@ -107,6 +108,9 @@ scheduler_events = {
 
 # before_install = "vortex.install.before_install"
 # after_install = "vortex.install.after_install"
+
+# Adds the WhatsApp channel to Notification (idempotent).
+after_migrate = ["vortex.custom.notification_whatsapp.setup_notification_channel"]
 
 # Uninstallation
 # ------------

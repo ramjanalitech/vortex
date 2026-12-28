@@ -11,7 +11,12 @@
   "base_path",
   "whatsapp_campaign",
   "whatsapp_campaign_report",
-  "overdue_reminder"
+  "invoice_reminder_section",
+  "overdue_reminder",
+  "reminder_offsets",
+  "column_break_reminder",
+  "due_reminder_campaign",
+  "overdue_reminder_campaign"
  ],
  "fields": [
   {
@@ -44,17 +49,46 @@
    "options": "Whatsapp Campaign Report"
   },
   {
+   "collapsible": 0,
+   "fieldname": "invoice_reminder_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Invoice Reminders",
+   "description": "Sent daily at 10:00 AM, one message per customer with a PDF of the listed invoices. Template variables: {{1}} customer name, {{2}} invoice numbers, {{3}} total amount."
+  },
+  {
    "default": "0",
-   "description": "Send a daily WhatsApp reminder (campaign: invoice_overdue_reminder) for overdue Sales Invoices. Needs the Sales Invoice field custom_overdue_whatsapp_sent.",
    "fieldname": "overdue_reminder",
    "fieldtype": "Check",
-   "label": "Overdue Reminder"
+   "label": "Enable Invoice Reminders"
+  },
+  {
+   "default": "-2, -1, 0, 1, 2",
+   "fieldname": "reminder_offsets",
+   "fieldtype": "Data",
+   "label": "Reminder Days",
+   "description": "Days relative to the due date, comma separated: -2 = 2 days before, 0 = due date, 1 = 1 day after. Days up to 0 use the Before campaign, later days the Overdue campaign. Reminders stop once the invoice is paid."
+  },
+  {
+   "fieldname": "column_break_reminder",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "due_reminder_campaign",
+   "fieldtype": "Data",
+   "label": "Before Due Date Campaign",
+   "description": "AiSensy campaign name. Leave empty to skip this reminder."
+  },
+  {
+   "fieldname": "overdue_reminder_campaign",
+   "fieldtype": "Data",
+   "label": "After Due Date (Overdue) Campaign",
+   "description": "AiSensy campaign name. Leave empty to skip this reminder."
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-23 08:20:52.197226",
+ "modified": "2026-12-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vortex",
  "name": "Whatsapp Setting",

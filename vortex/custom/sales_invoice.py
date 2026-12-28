@@ -348,51 +348,9 @@ def log_whatsapp_status(docname, doctype, customer, mobile_no, file_url, respons
 # OverDue Code
 
 def schedule_overdue_sales_invoice_whatsapp():
-    # Opt-in: this messages every overdue customer, so it stays off unless
-    # "Overdue Reminder" is ticked in Whatsapp Setting.
-    # (read via the doc so this also works before `bench migrate` adds the field)
-    if not cint(frappe.get_single("Whatsapp Setting").get("overdue_reminder")):
-        return
-
-    if not frappe.get_meta("Sales Invoice").has_field("custom_overdue_whatsapp_sent"):
-        frappe.log_error(
-            "Sales Invoice has no 'custom_overdue_whatsapp_sent' field; "
-            "overdue WhatsApp reminders were not sent.",
-            "Overdue WhatsApp Reminder"
-        )
-        return
-
-    today = frappe.utils.today()
-
-    invoices = frappe.get_all(
-        "Sales Invoice",
-        filters={
-            "docstatus": 1,
-            "outstanding_amount": [">", 0],
-            "due_date": ["<", today],
-            "custom_overdue_whatsapp_sent": 0,
-            "contact_mobile": ["!=", ""]
-        },
-        pluck="name"
-    )
-
-    for invoice_name in invoices:
-        try:
-            result = send_overdue_whatsapp(invoice_name)
-
-            if result.get("status") == "Sent":
-                frappe.db.set_value(
-                    "Sales Invoice",
-                    invoice_name,
-                    "custom_overdue_whatsapp_sent",
-                    1
-                )
-
-        except Exception:
-            frappe.log_error(
-                frappe.get_traceback(),
-                f"Overdue WhatsApp Failed for {invoice_name}"
-            )
+    # Replaced by vortex.custom.invoice_reminder (before/after due date reminders).
+    from vortex.custom.invoice_reminder import send_invoice_reminders
+    send_invoice_reminders()
 
 def send_overdue_whatsapp(invoice_name):
     doc = frappe.get_doc("Sales Invoice", invoice_name)
