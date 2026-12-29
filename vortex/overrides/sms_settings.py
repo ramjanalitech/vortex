@@ -86,3 +86,17 @@ class CustomNotification(Notification):
 		)
 
 
+
+	def send_notification_by_channel(self, doc, context):
+		"""Adds the WhatsApp (AiSensy) channel; other channels as in Frappe."""
+		if self.channel != "WhatsApp":
+			return super().send_notification_by_channel(doc, context)
+
+		from vortex.custom.notification_whatsapp import send_whatsapp_notification
+
+		try:
+			send_whatsapp_notification(self, doc, context)
+			if self.send_system_notification:
+				self.create_system_notification(doc, context, None)
+		except Exception:
+			self.log_error("Failed to send WhatsApp Notification")
